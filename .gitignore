@@ -1,4 +1,19 @@
-/.settings/
-/.project
-/vendor/
-/composer.lock
+# Dependencies
+node_modules/
+
+# Build outputs
+dist-demo/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

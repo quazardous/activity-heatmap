@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity Heatmap - Interactive Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #eee;
+      min-height: 100vh;
+    }
+    h1 {
+      margin-bottom: 5px;
+      font-weight: 300;
+      font-size: 2.5rem;
+    }
+    .subtitle {
+      color: #888;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    .subtitle a {
+      color: #4ecdc4;
+      text-decoration: none;
+    }
+    .subtitle a:hover {
+      text-decoration: underline;
+    }
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-group label {
+      font-size: 0.85rem;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    button {
+      background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    .toggle-btn.active {
+      background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+      border-color: transparent;
+    }
+    .toggle-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: background 0.3s;
+    }
+    .toggle-btn.active .toggle-indicator {
+      background: white;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .color-slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rainbow-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 200px;
+      height: 24px;
+      border-radius: 12px;
+      background: linear-gradient(to right,
+        hsl(0, 80%, 50%),
+        hsl(60, 80%, 50%),
+        hsl(120, 80%, 50%),
+        hsl(180, 80%, 50%),
+        hsl(240, 80%, 50%),
+        hsl(300, 80%, 50%),
+        hsl(360, 80%, 50%)
+      );
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    .rainbow-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      border: 3px solid rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+    }
+    .rainbow-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    .rainbow-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      border: 3px solid rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .color-preview {
+      width: 60px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .example {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .example h2 {
+      margin-top: 0;
+      margin-bottom: 5px;
+      color: #4ecdc4;
+      font-weight: 500;
+    }
+    .example p {
+      color: #888;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .heatmap-tooltip {
+      position: absolute;
+      z-index: 9999;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.9);
+      border-radius: 6px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .chart-container {
+      overflow-x: auto;
+    }
+    .chart-container svg {
+      transition: opacity 0.3s;
+    }
+    .chart-container.loading svg {
+      opacity: 0.5;
+    }
+
+    /* Animated cells */
+    .cell, .bar {
+      transition: fill 0.5s ease-out;
+    }
+
+    /* SVG labels light color */
+    .activity-heatmap text {
+      fill: #ccc;
+    }
+    .activity-heatmap .legend text {
+      fill: #999;
+    }
+
+    .stats {
+      display: flex;
+      gap: 30px;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #4ecdc4;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #666;
+      font-size: 0.85rem;
+    }
+    footer a {
+      color: #4ecdc4;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Activity Heatmap</h1>
+  <p class="subtitle">
+    A D3.js visualization for time series data
+    <a href="https://github.com/quazardous/activity-heatmap" target="_blank">GitHub</a>
+  </p>
+
+  <div class="controls">
+    <button id="regenerate">Regenerate</button>
+    <button id="auto-regenerate" class="toggle-btn active">
+      <span class="toggle-indicator"></span>
+      Auto
+    </button>
+
+    <div class="control-group color-slider-container">
+      <label>Color:</label>
+      <input type="range" id="color-slider" class="rainbow-slider" min="0" max="360" value="174">
+      <div id="color-preview" class="color-preview"></div>
+    </div>
+  </div>
+
+  <div class="example">
+    <h2>Yearly View</h2>
+    <p>Daily activity over the past year</p>
+    <div class="chart-container" id="yearly-container">
+      <div id="yearly"></div>
+    </div>
+    <div class="stats" id="yearly-stats"></div>
+  </div>
+
+  <div class="example">
+    <h2>Monthly View</h2>
+    <p>Hourly activity breakdown for the past month</p>
+    <div class="chart-container" id="monthly-container">
+      <div id="monthly"></div>
+    </div>
+    <div class="stats" id="monthly-stats"></div>
+  </div>
+
+  <footer>
+    Built with <a href="https://d3js.org/">D3.js</a> and <a href="https://day.js.org/">Day.js</a>
+  </footer>
+
+  <script type="module">
+    import * as d3 from 'd3';
+    import { ActivityHeatmap } from '../src/activity-heatmap.js';
+
+    // HSL to Hex conversion
+    function hslToHex(h, s, l) {
+      s /= 100;
+      l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    // Generate color scale from hue
+    function getColorScale(hue) {
+      const lightColor = hslToHex(hue, 30, 92);  // Very light version
+      const darkColor = hslToHex(hue, 70, 40);   // Saturated dark version
+      return [lightColor, darkColor];
+    }
+
+    let currentHue = 174; // Default teal/green
+    let yearlyMap, monthlyMap;
+    let yearlyData, monthlyData;
+    let autoRegenerate = true;
+    let autoInterval = null;
+
+    // Generate random data
+    function generateYearlyData() {
+      const data = [];
+      const now = new Date();
+      const oneYearAgo = new Date(now);
+      oneYearAgo.setFullYear(now.getFullYear() - 1);
+
+      for (let d = new Date(oneYearAgo); d <= now; d.setDate(d.getDate() + 1)) {
+        // Create patterns: weekends have less activity, some random spikes
+        const dayOfWeek = d.getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const baseValue = isWeekend ? 50 : 150;
+        const randomSpike = Math.random() > 0.9 ? Math.random() * 500 : 0;
+        const seasonalBoost = Math.sin((d.getMonth() / 12) * Math.PI * 2) * 50;
+
+        data.push({
+          date: new Date(d),
+          value: Math.max(0, Math.floor(
+            baseValue +
+            Math.random() * 200 +
+            randomSpike +
+            seasonalBoost
+          ))
+        });
+      }
+      return data;
+    }
+
+    function generateMonthlyData() {
+      const data = [];
+      const now = new Date();
+      const oneMonthAgo = new Date(now);
+      oneMonthAgo.setMonth(now.getMonth() - 1);
+
+      for (let d = new Date(oneMonthAgo); d <= now; d.setHours(d.getHours() + 1)) {
+        const hour = d.getHours();
+        // Create daily patterns: low at night, peaks at 10am and 3pm
+        const hourFactor = Math.exp(-Math.pow(hour - 10, 2) / 20) +
+                          Math.exp(-Math.pow(hour - 15, 2) / 20) * 0.8;
+        const nightPenalty = (hour >= 0 && hour < 6) ? 0.1 : 1;
+
+        data.push({
+          date: new Date(d),
+          value: Math.max(0, Math.floor(
+            hourFactor * 200 * nightPenalty +
+            Math.random() * 100
+          ))
+        });
+      }
+      return data;
+    }
+
+    function computeStats(data) {
+      const values = data.map(d => d.value);
+      return {
+        total: values.reduce((a, b) => a + b, 0),
+        max: Math.max(...values),
+        avg: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
+        active: values.filter(v => v > 0).length
+      };
+    }
+
+    function renderStats(containerId, stats, type) {
+      const container = document.getElementById(containerId);
+      const periodLabel = type === 'yearly' ? 'days' : 'hours';
+      container.innerHTML = `
+        <div class="stat">
+          <div class="stat-value">${stats.total.toLocaleString()}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${stats.max.toLocaleString()}</div>
+          <div class="stat-label">Peak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${stats.avg}</div>
+          <div class="stat-label">Average</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${stats.active}</div>
+          <div class="stat-label">Active ${periodLabel}</div>
+        </div>
+      `;
+    }
+
+    function updateColorPreview() {
+      const preview = document.getElementById('color-preview');
+      const [light, dark] = getColorScale(currentHue);
+      preview.style.background = `linear-gradient(135deg, ${light}, ${dark})`;
+    }
+
+    function renderCharts() {
+      // Clear existing
+      document.getElementById('yearly').innerHTML = '';
+      document.getElementById('monthly').innerHTML = '';
+
+      const colorScale = getColorScale(currentHue);
+
+      // Yearly
+      yearlyMap = new ActivityHeatmap(yearlyData, 'yearly', {
+        selector: '#yearly',
+        colors: { scale: colorScale }
+      });
+      yearlyMap.render();
+      renderStats('yearly-stats', computeStats(yearlyData), 'yearly');
+
+      // Monthly
+      monthlyMap = new ActivityHeatmap(monthlyData, 'monthly', {
+        selector: '#monthly',
+        colors: { scale: colorScale },
+        geometry: {
+          histogram: {
+            legend: { label: { width: 30 } }
+          }
+        }
+      });
+      monthlyMap.render();
+      renderStats('monthly-stats', computeStats(monthlyData), 'monthly');
+
+      updateColorPreview();
+    }
+
+    function regenerateData() {
+      document.getElementById('yearly-container').classList.add('loading');
+      document.getElementById('monthly-container').classList.add('loading');
+
+      setTimeout(() => {
+        yearlyData = generateYearlyData();
+        monthlyData = generateMonthlyData();
+        renderCharts();
+
+        document.getElementById('yearly-container').classList.remove('loading');
+        document.getElementById('monthly-container').classList.remove('loading');
+      }, 150);
+    }
+
+    function startAutoRegenerate() {
+      if (autoInterval) clearInterval(autoInterval);
+      autoInterval = setInterval(() => {
+        if (autoRegenerate) {
+          regenerateData();
+        }
+      }, 3000);
+    }
+
+    function toggleAutoRegenerate() {
+      autoRegenerate = !autoRegenerate;
+      const btn = document.getElementById('auto-regenerate');
+      btn.classList.toggle('active', autoRegenerate);
+    }
+
+    // Initial render
+    yearlyData = generateYearlyData();
+    monthlyData = generateMonthlyData();
+    renderCharts();
+    startAutoRegenerate();
+
+    // Event listeners
+    document.getElementById('regenerate').addEventListener('click', regenerateData);
+    document.getElementById('auto-regenerate').addEventListener('click', toggleAutoRegenerate);
+
+    const colorSlider = document.getElementById('color-slider');
+    colorSlider.addEventListener('input', (e) => {
+      currentHue = parseInt(e.target.value);
+      renderCharts();
+    });
+  </script>
+</body>
+</html>

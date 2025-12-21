@@ -1,126 +1,164 @@
-# Activity heatmap
+# Activity Heatmap
 
-A(nother) [d3.js](https://d3js.org/) heatmap representing time series data. Inspired by Github's contribution chart
+[![Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://quazardous.github.io/activity-heatmap/)
 
-Inspired by the excellent [DKirwan's Calendar Heatmap](https://github.com/DKirwan/calendar-heatmap).
+A [D3.js](https://d3js.org/) heatmap visualization for time series data, similar to GitHub's contribution graph.
 
-Reworked for [d3.js](https://d3js.org/) v5 + ES6 class style.
+Inspired by [DKirwan's Calendar Heatmap](https://github.com/DKirwan/calendar-heatmap).
 
-## Screenshot
+## Demo
 
-Yearly profile.
+[Live Demo](https://quazardous.github.io/activity-heatmap/)
 
-![Reusable D3.js Calendar Heatmap chart](yearly.png)
+## Screenshots
 
-Monthly profile.
+**Yearly profile**
 
-![Reusable D3.js Calendar Heatmap chart](monthly.png)
+![Yearly heatmap](yearly.png)
 
-## Features & specs
+**Monthly profile**
 
-* Heatmap
-* Histogram
-* Labels and scales
-* Free time granularity
-* Clean coding... (well tell me)
-* Easy to tweak with options and profiles
-* Fully localizable (uses only `moment.format()`)
-  
+![Monthly heatmap](monthly.png)
 
-## Dependencies
+## Features
 
-* [d3.js](https://d3js.org/) v5
-* [moment.js](http://momentjs.com/)
+- Heatmap with customizable color scales
+- Histogram view
+- Labels and scales
+- Flexible time granularity (yearly, monthly, or custom)
+- ES6 module support
+- Fully localizable (uses day.js formatting)
+
+## Installation
+
+### npm
+
+```bash
+npm install activity-heatmap
+```
+
+### CDN (Standalone)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1"></script>
+<script src="https://cdn.jsdelivr.net/npm/activity-heatmap/dist/activity-heatmap.standalone.iife.js"></script>
+```
 
 ## Usage
 
-1. Add `d3.js` and `moment.js`
+### ES6 Modules
 
-2. Include `activity-heatmap.js`
-`<script src="path/to/activity-heatmap.js"></script>` or `<script src="path/to/activity-heatmap.min.js"></script>`
+```javascript
+import * as d3 from 'd3';
+import { ActivityHeatmap } from 'activity-heatmap';
 
-3. Add style stuff for tooltips
+const data = await d3.json('data.json');
+data.forEach(d => {
+  d.date = new Date(d.timestamp);
+  d.value = +d.value;
+});
 
-```CSS
-.heatmap-tooltip {
-  position: absolute;
-  z-index: 9999;
-  padding: 5px 9px;
-  color: #bbbbbb;
-  font-size: 12px;
-  background: rgba(0, 0, 0, 0.85);
-  border-radius: 3px;
-  text-align: center;
-}
+const map = new ActivityHeatmap(data, 'yearly', '#my-heatmap');
+map.render();
 ```
 
-4. Add some container
-`<div id="my-heatmap"></div>`
+### Script Tag (Standalone)
 
-5. Create the heatmap with some data
-
-```js
-  d3.json("url/to/my-data.json").then(function(data) {
-    // do your AJAX stuff here
-    data.forEach(function(d) {
-      // final data items should have at least a JS Date date...
+```html
+<div id="my-heatmap"></div>
+<script>
+  d3.json('data.json').then(data => {
+    data.forEach(d => {
       d.date = new Date(d.timestamp);
-      // ...and a Number value.
       d.value = +d.value;
     });
 
     const map = new ActivityHeatmap(data, 'yearly', '#my-heatmap');
     map.render();
   });
+</script>
+```
+
+### Tooltip Styles
+
+Add CSS for tooltips:
+
+```css
+.heatmap-tooltip {
+  position: absolute;
+  z-index: 9999;
+  padding: 5px 9px;
+  color: #fff;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.85);
+  border-radius: 3px;
+  text-align: center;
+  pointer-events: none;
+}
 ```
 
 ## Options
 
-The second arg is a profile hint that will tweak options. You can override the tweaked options after instantiation.
+The constructor accepts three arguments:
+1. `data` - Array of data points with `date` and `value` properties
+2. `profile` - Profile name (`'yearly'` or `'monthly'`)
+3. `options` - Options object or CSS selector string
 
-The third arg can be an extensive options object.
-
-```js
+```javascript
 const options = {
-  selector: '#my-heatmap'
-};
-const map = new ActivityHeatmap(data, 'yearly', options);
-map.options.period.from = new Date('2020-01-01');
-```
-
-Final computations will be done at render time.
-
-Here is some common options:
-
-```js
-const options = {
+  selector: '#my-heatmap',
   debug: false,
-  selector: "#monthly",
   legend: true,
   histogram: true,
   frame: true,
   colors: {
-    separator: "#AAAAAA",
-    frame: "#AAAAAA",
-    scale: ["#D8E6E7", "#218380"]
+    separator: '#AAAAAA',
+    frame: '#AAAAAA',
+    scale: ['#D8E6E7', '#218380']
   }
 };
+
+const map = new ActivityHeatmap(data, 'yearly', options);
+
+// Override options after instantiation
+map.options.period.from = new Date('2020-01-01');
+
+map.render();
 ```
 
-## Inline render()
+## Inline Render
 
-`render()` can be use without arguments or you can pass your own `SVG` object.
+The `render()` method can be used with your own SVG element:
 
-```js
-...
-const heatmap = map.render(mySvg, 100, 50);
-...
+```javascript
+const mySvg = d3.select('#container').append('svg');
+const heatmap = map.render(mySvg, 100, 50); // with x, y offset
 ```
 
-It returns a SVG group with the whole heatmap.
+Returns an SVG group containing the heatmap.
 
-## Example
+## Development
 
-Open `examples/ex1.html`.
+```bash
+# Install dependencies
+npm install
 
-NB: if you open `ex1.html` as local file, you may need to bypass `CORS` (With FF: `about:config` > `privacy.file_unique_origin` => **false**).
+# Run dev server
+npm run dev
+
+# Build library
+npm run build
+
+# Build demo for GitHub Pages
+npm run build:demo
+```
+
+## Dependencies
+
+- [D3.js](https://d3js.org/) v5+
+- [Day.js](https://day.js.org/)
+
+## License
+
+MIT

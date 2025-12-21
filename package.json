@@ -1,0 +1,51 @@
+{
+  "name": "activity-heatmap",
+  "version": "2.0.0",
+  "description": "A d3 heatmap for representing time series data similar to GitHub's contribution graph",
+  "type": "module",
+  "main": "./dist/activity-heatmap.umd.js",
+  "module": "./dist/activity-heatmap.js",
+  "exports": {
+    ".": {
+      "import": "./dist/activity-heatmap.js",
+      "require": "./dist/activity-heatmap.umd.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "dev": "vite demo",
+    "build": "vite build && vite build --config vite.standalone.config.js",
+    "build:demo": "vite build --config vite.demo.config.js",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quazardous/activity-heatmap.git"
+  },
+  "keywords": [
+    "d3",
+    "heatmap",
+    "calendar",
+    "visualization",
+    "time-series",
+    "activity"
+  ],
+  "author": "David Berlioz <berliozdavid@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/quazardous/activity-heatmap/issues"
+  },
+  "homepage": "https://github.com/quazardous/activity-heatmap#readme",
+  "peerDependencies": {
+    "d3": ">=5.0.0",
+    "dayjs": ">=1.0.0"
+  },
+  "devDependencies": {
+    "d3": "^7.9.0",
+    "dayjs": "^1.11.13",
+    "vite": "^6.0.6"
+  }
+}
