@@ -365,15 +365,23 @@ export class ActivityHeatmap {
     if (!Array.isArray(this.options.period.range)) {
       this.options.period.range = [this.options.period.range, 'days'];
     }
+
+    // Align period.to first before calculating period.from
+    // This ensures consistent period calculation regardless of current time
+    if (this.options.period.to) {
+      this.options.period.to = dayjs(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate();
+    }
+
     if (!this.options.period.from) {
+      // Calculate from aligned period.to to avoid hour offset creating extra days
       this.options.period.from = dayjs(this.options.period.to).subtract(...this.options.period.range).toDate();
     }
     if (!this.options.period.to) {
       this.options.period.to = dayjs(this.options.period.from).add(...this.options.period.range).toDate();
+      this.options.period.to = dayjs(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate();
     }
 
     this.options.period.from = dayjs(this.options.period.from).startOf(this.options.period.granularity.col).startOf(this.options.period.granularity.cell).toDate();
-    this.options.period.to = dayjs(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate();
 
     if (this.options.debug) console.log(this.options);
   }

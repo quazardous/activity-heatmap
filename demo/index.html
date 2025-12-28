@@ -343,10 +343,16 @@
     function generateMonthlyData() {
       const data = [];
       const now = new Date();
-      const oneMonthAgo = new Date(now);
-      oneMonthAgo.setMonth(now.getMonth() - 1);
+      // Align to end of current day (23:59:59)
+      const endOfToday = new Date(now);
+      endOfToday.setHours(23, 59, 59, 999);
 
-      for (let d = new Date(oneMonthAgo); d <= now; d.setHours(d.getHours() + 1)) {
+      // Start from midnight one month ago
+      const oneMonthAgo = new Date(endOfToday);
+      oneMonthAgo.setMonth(endOfToday.getMonth() - 1);
+      oneMonthAgo.setHours(0, 0, 0, 0);
+
+      for (let d = new Date(oneMonthAgo); d <= endOfToday; d.setHours(d.getHours() + 1)) {
         const hour = d.getHours();
         // Create daily patterns: low at night, peaks at 10am and 3pm
         const hourFactor = Math.exp(-Math.pow(hour - 10, 2) / 20) +

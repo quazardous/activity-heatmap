@@ -1,27 +1,27 @@
 import * as g from "d3";
 import l from "dayjs";
-import c from "dayjs/plugin/isoWeek";
-import b from "dayjs/plugin/weekOfYear";
-import f from "dayjs/plugin/advancedFormat";
-l.extend(c);
+import b from "dayjs/plugin/isoWeek";
+import f from "dayjs/plugin/weekOfYear";
+import u from "dayjs/plugin/advancedFormat";
 l.extend(b);
 l.extend(f);
-class y {
+l.extend(u);
+class c {
   constructor(t, e = "yearly", i = {}) {
     this.data = t, this.profile = e, this._initOptions(i);
   }
   render(t = null, e = 0, i = 0) {
     this.init(), t || (t = this.svg());
-    const s = t.append("g");
-    return (e !== 0 || i !== 0) && s.attr("transform", `translate(${e}, ${i})`), this.options.frame && this.renderFrame(s), this.options.debug && this.renderBlueprints(s), this.renderHeatmap(s), this.options.histogram && this.renderHistogram(s), s;
+    const o = t.append("g");
+    return (e !== 0 || i !== 0) && o.attr("transform", `translate(${e}, ${i})`), this.options.frame && this.renderFrame(o), this.options.debug && this.renderBlueprints(o), this.renderHeatmap(o), this.options.histogram && this.renderHistogram(o), o;
   }
   renderHeatmap(t) {
-    const { width: e, height: i, left: s, top: h } = this.geometry.heatmap.box, n = this.geometry.square.width + this.geometry.square.padding, a = this.geometry.square.height + this.geometry.square.padding, d = g.scaleLinear().range(this.options.colors.scale).domain(this.heatmap.scale), r = t.append("g").attr("class", "heatmap").selectAll(".cell").data(this.heatmap.data), m = r.enter().append("rect").attr("class", "cell").attr("width", this.geometry.square.width).attr("height", this.geometry.square.height).attr("fill", (o) => d(o.value)).attr("x", (o) => o.ci * n + s).attr("y", (o) => o.ri * a + h);
-    this.options.tooltip && m.merge(r).on("mouseover", (o) => {
-      this.tooltip = g.select(this.options.selector).append("div").attr("class", "heatmap-tooltip").html(this.tooltipHTML(o.value, l(o.date).format(this.options.tooltip.heatmap))).style("left", () => o.ci * n + s + this.geometry.tooltip.left + "px").style("top", () => o.ri * a + h + this.geometry.tooltip.top + "px");
+    const { width: e, height: i, left: o, top: h } = this.geometry.heatmap.box, n = this.geometry.square.width + this.geometry.square.padding, s = this.geometry.square.height + this.geometry.square.padding, d = g.scaleLinear().range(this.options.colors.scale).domain(this.heatmap.scale), r = t.append("g").attr("class", "heatmap").selectAll(".cell").data(this.heatmap.data), m = r.enter().append("rect").attr("class", "cell").attr("width", this.geometry.square.width).attr("height", this.geometry.square.height).attr("fill", (a) => d(a.value)).attr("x", (a) => a.ci * n + o).attr("y", (a) => a.ri * s + h);
+    this.options.tooltip && m.merge(r).on("mouseover", (a, y) => {
+      this.tooltip = g.select(this.options.selector).append("div").attr("class", "heatmap-tooltip").html(this.tooltipHTML(y.value, l(y.date).format(this.options.tooltip.heatmap))).style("left", y.ci * n + o + this.geometry.tooltip.left + "px").style("top", y.ri * s + h + this.geometry.tooltip.top + "px");
     }).on("mouseout", () => {
-      var o;
-      (o = this.tooltip) == null || o.remove();
+      var a;
+      (a = this.tooltip) == null || a.remove();
     }), r.exit().remove(), this.options.legend && this.renderLegend(
       t,
       this.heatmap.scale,
@@ -29,12 +29,12 @@ class y {
     ), this.options.labels.cols && this.renderColsLabels(t), this.options.labels.rows && this.renderRowsLabels(t);
   }
   renderHistogram(t) {
-    const { width: e, height: i, left: s, top: h } = this.geometry.histogram.box, n = this.geometry.square.width + this.geometry.square.padding, a = g.scaleLinear().range(this.options.colors.scale).domain(this.histogram.scale), p = t.append("g").attr("class", "histogram").selectAll(".bar").data(this.histogram.data), r = (o) => Math.abs(this.histogram.scale[1] - this.histogram.scale[0]) ? i * Math.abs(o.value - this.histogram.scale[0]) / Math.abs(this.histogram.scale[1] - this.histogram.scale[0]) : 0, m = p.enter().append("rect").attr("class", "bar").attr("width", this.geometry.square.width).attr("height", r).attr("fill", (o) => a(o.value)).attr("x", (o) => o.i * n + s).attr("y", (o) => i + h - r(o));
-    this.options.tooltip && m.merge(p).on("mouseover", (o) => {
-      this.tooltip = g.select(this.options.selector).append("div").attr("class", "heatmap-tooltip").html(this.tooltipHTML(o.value, l(o.date).format(this.options.tooltip.histogram))).style("left", () => o.i * n + s + this.geometry.tooltip.left + "px").style("top", () => h + this.geometry.tooltip.top + "px");
+    const { width: e, height: i, left: o, top: h } = this.geometry.histogram.box, n = this.geometry.square.width + this.geometry.square.padding, s = g.scaleLinear().range(this.options.colors.scale).domain(this.histogram.scale), p = t.append("g").attr("class", "histogram").selectAll(".bar").data(this.histogram.data), r = (a) => Math.abs(this.histogram.scale[1] - this.histogram.scale[0]) ? i * Math.abs(a.value - this.histogram.scale[0]) / Math.abs(this.histogram.scale[1] - this.histogram.scale[0]) : 0, m = p.enter().append("rect").attr("class", "bar").attr("width", this.geometry.square.width).attr("height", r).attr("fill", (a) => s(a.value)).attr("x", (a) => a.i * n + o).attr("y", (a) => i + h - r(a));
+    this.options.tooltip && m.merge(p).on("mouseover", (a, y) => {
+      this.tooltip = g.select(this.options.selector).append("div").attr("class", "heatmap-tooltip").html(this.tooltipHTML(y.value, l(y.date).format(this.options.tooltip.histogram))).style("left", y.i * n + o + this.geometry.tooltip.left + "px").style("top", h + this.geometry.tooltip.top + "px");
     }).on("mouseout", () => {
-      var o;
-      (o = this.tooltip) == null || o.remove();
+      var a;
+      (a = this.tooltip) == null || a.remove();
     }), p.exit().remove(), this.options.legend && this.renderLegend(
       t,
       this.histogram.scale,
@@ -42,30 +42,30 @@ class y {
     );
   }
   renderLegend(t, e, i) {
-    const { width: s, height: h, left: n, top: a } = i.box, d = g.scaleLinear().range(this.options.colors.scale).domain(e), p = this.linearRange(e[1], e[0], h), r = t.append("g");
-    r.attr("class", "legend"), r.selectAll(".legend-step").data(p).enter().append("rect").attr("class", "legend-step").attr("width", i.width).attr("height", 1).attr("x", n).attr("y", (m, o) => o + a).attr("fill", (m) => d(m)), r.append("text").attr("class", "high").attr("font-size", this.options.fontSize).attr("x", n + i.width + i.label.padding).attr("y", this.options.fontSize + a).text(e[1]), r.append("text").attr("class", "high").attr("font-size", this.options.fontSize).attr("x", n + i.width + i.label.padding).attr("y", h + a).text(e[0]);
+    const { width: o, height: h, left: n, top: s } = i.box, d = g.scaleLinear().range(this.options.colors.scale).domain(e), p = this.linearRange(e[1], e[0], h), r = t.append("g");
+    r.attr("class", "legend"), r.selectAll(".legend-step").data(p).enter().append("rect").attr("class", "legend-step").attr("width", i.width).attr("height", 1).attr("x", n).attr("y", (m, a) => a + s).attr("fill", (m) => d(m)), r.append("text").attr("class", "high").attr("font-size", this.options.fontSize).attr("x", n + i.width + i.label.padding).attr("y", this.options.fontSize + s).text(e[1]), r.append("text").attr("class", "high").attr("font-size", this.options.fontSize).attr("x", n + i.width + i.label.padding).attr("y", h + s).text(e[0]);
   }
   renderColsLabels(t) {
-    const { width: e, height: i, left: s, top: h } = this.geometry.labels.cols.box, n = t.append("g");
+    const { width: e, height: i, left: o, top: h } = this.geometry.labels.cols.box, n = t.append("g");
     n.attr("class", "cols-labels");
-    const a = this.prepareLabelsSpecs(this.options.labels.cols, "cols"), d = this.prepareLabelsData(a), p = n.selectAll(".col-label").data(d).enter();
-    if (a.separator) {
+    const s = this.prepareLabelsSpecs(this.options.labels.cols, "cols"), d = this.prepareLabelsData(s), p = n.selectAll(".col-label").data(d).enter();
+    if (s.separator) {
       let r = h + i;
       this.options.histogram && (r = this.geometry.histogram.box.top + this.geometry.histogram.box.height);
-      const m = (o) => e * o.i / a.length + s;
-      p.append("line").style("stroke", a.separator.color).style("stroke-width", a.separator.thickness).attr("x1", m).attr("y1", this.geometry.heatmap.box.top).attr("x2", m).attr("y2", r);
+      const m = (a) => e * a.i / s.length + o;
+      p.append("line").style("stroke", s.separator.color).style("stroke-width", s.separator.thickness).attr("x1", m).attr("y1", this.geometry.heatmap.box.top).attr("x2", m).attr("y2", r);
     }
-    p.append("text").attr("class", "col-label").attr("font-size", this.options.fontSize).attr("height", i).attr("x", (r) => e * r.i / a.length + s + (a.separator ? 1 : 0)).attr("y", h + i).text(a.label);
+    p.append("text").attr("class", "col-label").attr("font-size", this.options.fontSize).attr("height", i).attr("x", (r) => e * r.i / s.length + o + (s.separator ? 1 : 0)).attr("y", h + i).text(s.label);
   }
   renderRowsLabels(t) {
-    const { width: e, height: i, left: s, top: h } = this.geometry.labels.rows.box, n = t.append("g");
+    const { width: e, height: i, left: o, top: h } = this.geometry.labels.rows.box, n = t.append("g");
     n.attr("class", "rows-labels");
-    const a = this.prepareLabelsSpecs(this.options.labels.rows, "rows"), d = this.prepareLabelsData(a), p = n.selectAll(".row-label").data(d).enter();
-    if (a.separator) {
-      const r = (m) => i * m.i / a.length + h;
-      p.append("line").style("stroke", a.separator.color).style("stroke-width", a.separator.thickness).attr("x1", s).attr("y1", r).attr("x2", this.geometry.heatmap.box.left).attr("y2", r);
+    const s = this.prepareLabelsSpecs(this.options.labels.rows, "rows"), d = this.prepareLabelsData(s), p = n.selectAll(".row-label").data(d).enter();
+    if (s.separator) {
+      const r = (m) => i * m.i / s.length + h;
+      p.append("line").style("stroke", s.separator.color).style("stroke-width", s.separator.thickness).attr("x1", o).attr("y1", r).attr("x2", this.geometry.heatmap.box.left).attr("y2", r);
     }
-    p.append("text").attr("class", "row-label").attr("text-anchor", "end").attr("font-size", this.options.fontSize).attr("width", this.geometry.labels.rows.label.width).attr("height", i / a.length).attr("x", s + this.geometry.labels.rows.label.width).attr("y", (r) => i * r.i / a.length + h + this.geometry.square.height).text((r) => r.label);
+    p.append("text").attr("class", "row-label").attr("text-anchor", "end").attr("font-size", this.options.fontSize).attr("width", this.geometry.labels.rows.label.width).attr("height", i / s.length).attr("x", o + this.geometry.labels.rows.label.width).attr("y", (r) => i * r.i / s.length + h + this.geometry.square.height).text((r) => r.label);
   }
   renderFrame(t) {
     t.append("rect").style("stroke", this.options.colors.frame).style("fill-opacity", "0.0").style("stroke-width", "1").attr("width", this.geometry.width).attr("height", this.geometry.height).attr("x", 0).attr("y", 0);
@@ -101,7 +101,7 @@ class y {
     this.initOptions(), this.initHeatmap(), this.options.histogram && this.initHistogram(), this.initGeometry();
   }
   initOptions() {
-    !this.options.period.from && !this.options.period.to && (this.options.period.to = l().toDate()), Array.isArray(this.options.period.range) || (this.options.period.range = [this.options.period.range, "days"]), this.options.period.from || (this.options.period.from = l(this.options.period.to).subtract(...this.options.period.range).toDate()), this.options.period.to || (this.options.period.to = l(this.options.period.from).add(...this.options.period.range).toDate()), this.options.period.from = l(this.options.period.from).startOf(this.options.period.granularity.col).startOf(this.options.period.granularity.cell).toDate(), this.options.period.to = l(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate(), this.options.debug && console.log(this.options);
+    !this.options.period.from && !this.options.period.to && (this.options.period.to = l().toDate()), Array.isArray(this.options.period.range) || (this.options.period.range = [this.options.period.range, "days"]), this.options.period.to && (this.options.period.to = l(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate()), this.options.period.from || (this.options.period.from = l(this.options.period.to).subtract(...this.options.period.range).toDate()), this.options.period.to || (this.options.period.to = l(this.options.period.from).add(...this.options.period.range).toDate(), this.options.period.to = l(this.options.period.to).endOf(this.options.period.granularity.col).endOf(this.options.period.granularity.cell).toDate()), this.options.period.from = l(this.options.period.from).startOf(this.options.period.granularity.col).startOf(this.options.period.granularity.cell).toDate(), this.options.debug && console.log(this.options);
   }
   initGeometry() {
     if (this.geometry = this.options.geometry, !isNaN(this.geometry.margin)) {
@@ -128,9 +128,9 @@ class y {
     }, this.heatmap.ciri2i = (t, e) => e * this.heatmap.cols.length + t, this.heatmap.d2i = (t) => {
       if (t.i != null) return t.i;
       let e = t.ci;
-      e == null && (e = this.heatmap.cols.findIndex((s) => s.valueOf() === t.col.valueOf()));
+      e == null && (e = this.heatmap.cols.findIndex((o) => o.valueOf() === t.col.valueOf()));
       let i = t.ri;
-      return i == null && (i = this.heatmap.rows.findIndex((s) => s.valueOf() === t.row.valueOf())), e >= 0 && i >= 0 ? this.heatmap.ciri2i(e, i) : -1;
+      return i == null && (i = this.heatmap.rows.findIndex((o) => o.valueOf() === t.row.valueOf())), e >= 0 && i >= 0 ? this.heatmap.ciri2i(e, i) : -1;
     }, this.heatmap.data = this.timeRange(this.options.period.from, this.options.period.to, this.options.period.granularity.cell).map((t, e) => this.fullHeatmapStruct({
       date: t,
       value: 0,
@@ -259,12 +259,12 @@ class y {
         };
         break;
     }
-    t = y.mergeDeep(e, t), this.options = t;
+    t = c.mergeDeep(e, t), this.options = t;
   }
   linearRange(t, e, i) {
     return Array.from(
       { length: i },
-      (s, h) => t + (e - t) * h / (i - 1)
+      (o, h) => t + (e - t) * h / (i - 1)
     );
   }
   prepareLabelsSpecs(t, e) {
@@ -282,23 +282,23 @@ class y {
   }
   prepareLabelsData(t) {
     let e;
-    return t.granularity ? e = this.timeRange(this.options.period.from, this.options.period.to, t.granularity).map((i, s) => ({
+    return t.granularity ? e = this.timeRange(this.options.period.from, this.options.period.to, t.granularity).map((i, o) => ({
       date: i,
-      i: s
-    })) : t.data && (e = t.data.map((i, s) => ({
+      i: o
+    })) : t.data && (e = t.data.map((i, o) => ({
       label: i,
-      i: s
+      i: o
     }))), t.length = e.length, t.display && (e = e.filter((i) => t.display(i))), e;
   }
   static mergeDeep(...t) {
     const e = (i) => i && typeof i == "object";
-    return t.reduce((i, s) => (Object.keys(s).forEach((h) => {
-      const n = i[h], a = s[h];
-      Array.isArray(n) && Array.isArray(a) ? i[h] = a : e(n) && e(a) ? i[h] = y.mergeDeep(n, a) : i[h] = a;
+    return t.reduce((i, o) => (Object.keys(o).forEach((h) => {
+      const n = i[h], s = o[h];
+      Array.isArray(n) && Array.isArray(s) ? i[h] = s : e(n) && e(s) ? i[h] = c.mergeDeep(n, s) : i[h] = s;
     }), i), {});
   }
 }
-typeof window < "u" && (window.ActivityHeatmap = y);
+typeof window < "u" && (window.ActivityHeatmap = c);
 export {
-  y as ActivityHeatmap
+  c as ActivityHeatmap
 };

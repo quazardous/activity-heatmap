@@ -1,6 +1,6 @@
 {
   "name": "activity-heatmap",
-  "version": "2.0.0",
+  "version": "2.0.2",
   "description": "A d3 heatmap for representing time series data similar to GitHub's contribution graph",
   "type": "module",
   "main": "./dist/activity-heatmap.umd.js",
